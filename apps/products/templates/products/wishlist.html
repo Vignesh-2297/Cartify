@@ -1,0 +1,50 @@
+<style>
+    .wishlist-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.wishlist-card {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.remove-btn {
+    background: red;
+    color: white;
+    padding: 6px 10px;
+    border-radius: 6px;
+    text-decoration: none;
+}
+</style>
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>My Wishlist ❤️</h2>
+
+<div class="wishlist-container">
+
+{% for item in wishlist_items %}
+<div class="wishlist-card">
+
+    <h3>{{ item.product.title }}</h3>
+    <p>$ {{ item.product.price }}</p>
+
+    <div class="wishlist-actions">
+        <a href="{% url 'toggle_wishlist' item.product.id %}" class="remove-btn">
+            ❌ Remove
+        </a>
+    </div>
+
+</div>
+{% empty %}
+<p>No items in wishlist</p>
+{% endfor %}
+
+</div>
+
+{% endblock %}

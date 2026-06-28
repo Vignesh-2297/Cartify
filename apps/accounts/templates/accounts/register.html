@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+
+body{
+background:#f4f6f9;
+font-family:'Segoe UI', Tahoma, sans-serif;
+}
+
+/* Register Card */
+
+.register-container{
+width:380px;
+margin:80px auto;
+background:white;
+padding:30px;
+border-radius:10px;
+box-shadow:0 4px 12px rgba(0,0,0,0.1);
+text-align:center;
+}
+
+/* Heading */
+
+.register-container h1{
+font-size:22px;
+margin-bottom:5px;
+color:#333;
+}
+
+.register-container h2{
+font-size:18px;
+margin-bottom:20px;
+color:#666;
+}
+
+/* Labels */
+
+label{
+display:block;
+text-align:left;
+font-weight:600;
+margin-top:10px;
+}
+
+/* Inputs */
+
+input{
+width:100%;
+padding:10px;
+margin-top:5px;
+border:1px solid #ccc;
+border-radius:5px;
+font-size:14px;
+}
+
+/* Button */
+
+button{
+width:100%;
+padding:10px;
+margin-top:15px;
+background:#007bff;
+color:white;
+border:none;
+border-radius:5px;
+font-size:16px;
+cursor:pointer;
+}
+
+button:hover{
+background:#0056b3;
+}
+
+/* Login link */
+
+.login-link{
+margin-top:15px;
+font-size:14px;
+}
+
+.login-link a{
+color:#007bff;
+text-decoration:none;
+font-weight:600;
+}
+
+.login-link a:hover{
+text-decoration:underline;
+}
+
+</style>
+
+
+<div class="register-container">
+
+<h1>Hello 👋</h1>
+<h2>Welcome to E-Cart</h2>
+
+<form method="POST">
+
+{% csrf_token %}
+
+<label>Username</label>
+<input type="text" name="username" placeholder="Enter username">
+
+<label>Email</label>
+<input type="email" name="email" placeholder="Enter email">
+
+<label>Password</label>
+<input type="password" name="password" placeholder="Enter password">
+
+<button type="submit">Register</button>
+
+</form>
+
+<div class="login-link">
+Already have an account?
+<a href="{% url 'login' %}">Login</a>
+</div>
+
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <p style="
+            color:
+            {% if message.tags == 'error' %} red;
+            {% elif message.tags == 'success' %} green;
+            {% else %} black;
+            {% endif %}
+        ">
+            {{ message }}
+        </p>
+    {% endfor %}
+{% endif %}
+
+{% endblock %}

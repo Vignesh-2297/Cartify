@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.qty-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.qty-btn {
+    width: 30px;
+    height: 30px;
+    border: none;
+    background: #e5e7eb;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.qty-btn:hover {
+    background: #d1d5db;
+}
+
+.qty-btn.delete {
+    background: #ef4444;
+    color: white;
+}
+
+.qty {
+    min-width: 20px;
+    text-align: center;
+    font-weight: 600;
+}
+table {
+    border-collapse: collapse;
+}
+
+td, th {
+    border: none;   /* ❌ removes lines */
+}
+</style>
+
+<h2>Your Cart</h2>
+
+<table border="1" cellpadding="10">
+<tr>
+    <th>Product</th>
+    <th>Price</th>
+    <th>Quantity</th>
+</tr>
+
+{% for key, item in cart.items %}
+
+<tr id="row-{{ key }}">
+    
+    <td>
+        <img src="{{ item.thumbnail }}" width="60">
+        {{ item.title }}
+    </td>
+
+    <td>$ {{ item.price }}</td>
+
+    <td>
+        <div class="qty-box">
+
+            <!-- MINUS / DELETE -->
+            <button class="qty-btn minus {% if item.quantity == 1 %}delete{% endif %}" 
+                    data-id="{{ key }}">
+                {% if item.quantity == 1 %}🗑{% else %}−{% endif %}
+            </button>
+
+            <span class="qty" id="qty-{{ key }}">
+                {{ item.quantity }}
+            </span>
+
+            <!-- PLUS -->
+            <button class="qty-btn plus" data-id="{{ key }}">
+                +
+            </button>
+
+        </div>
+    </td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+<br>
+
+<a href="{% url 'place_order' %}" class="btn">
+    Place Order
+</a>
+
+<!-- ✅ AJAX SCRIPT -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    document.querySelectorAll(".plus").forEach(btn => {
+        btn.addEventListener("click", function () {
+            let id = this.dataset.id;
+            updateQuantity(id, "increase");
+        });
+    });
+
+    document.querySelectorAll(".minus").forEach(btn => {
+        btn.addEventListener("click", function () {
+            let id = this.dataset.id;
+            updateQuantity(id, "decrease");
+        });
+    });
+
+    function updateQuantity(id, action) {
+        fetch(`/cart/update/${id}/`, {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": getCSRFToken(),
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ action: action })
+        })
+        .then(res => res.json())
+        .then(data => {
+
+            if (data.deleted) {
+                document.getElementById("row-" + id).remove();
+            } else {
+                document.getElementById("qty-" + id).innerText = data.quantity;
+
+                // change minus button to delete if qty = 1
+                let minusBtn = document.querySelector(`.minus[data-id='${id}']`);
+                if (data.quantity == 1) {
+                    minusBtn.innerHTML = "🗑";
+                    minusBtn.classList.add("delete");
+                } else {
+                    minusBtn.innerHTML = "−";
+                    minusBtn.classList.remove("delete");
+                }
+            }
+
+        });
+    }
+
+    function getCSRFToken() {
+        return document.cookie.split('; ')
+            .find(row => row.startsWith('csrftoken'))
+            ?.split('=')[1];
+    }
+
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+h2 {
+    margin-bottom: 20px;
+}
+
+/* Table Styling */
+.orders-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.orders-table thead {
+    background: #0f172a;
+    color: black;
+}
+
+.orders-table th, .orders-table td {
+    padding: 14px;
+    text-align: left;
+}
+
+.orders-table tr {
+    border-bottom: 1px solid #eee;
+}
+
+/* Product List */
+.product-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.product-item {
+    font-size: 13px;
+}
+
+/* Status Badge */
+.badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.badge.pending { background: #fff3cd; color: #856404; }
+.badge.processing { background: #dee3e8; color: #004085; }
+.badge.Shipped { background: #676c71; color: #860012}
+.badge.Delivered { background: #d4edda; color: #155724; }
+
+/* Mobile Cards */
+.orders-container {
+    display: none;
+}
+
+.order-card {
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+
+@media (max-width: 768px) {
+    .orders-table { display: none; }
+    .orders-container { display: block; }
+}
+</style>
+
+<h2>My Orders</h2>
+
+<!-- 🔹 TABLE VIEW -->
+<table class="orders-table">
+    <thead>
+        <tr>
+            <th>Products</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    {% for order in orders %}
+        <tr>
+
+            <!-- ✅ PRODUCTS COLUMN -->
+            <td>
+                <div class="product-list">
+                    {% for item in order.items.all %}
+                        <div class="product-item">
+                            {{ item.product_name }} × {{ item.quantity }}
+                        </div>
+                    {% endfor %}
+                </div>
+            </td>
+
+            <td>$ {{ order.total_price }}</td>
+
+            <td>
+                <span class="badge {{ order.status|lower }}">
+                    {{ order.status }}
+                </span>
+            </td>
+
+            <td>{{ order.created_at }}</td>
+
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<!-- 🔹 MOBILE VIEW -->
+<div class="orders-container">
+    {% for order in orders %}
+    <div class="order-card">
+
+        <div class="product-list">
+            {% for item in order.items.all %}
+                <div class="product-item">
+                    {{ item.product_name }} × {{ item.quantity }}
+                </div>
+            {% empty %}
+                No Products
+            {% endfor %}
+        </div>
+
+        <p><strong>Total:</strong> ${{ order.total_price }}</p>
+        <p><strong>Status:</strong>
+            <span class="badge {{ order.status|lower }}">
+                {{ order.status }}
+            </span>
+        </p>
+        <p><strong>Date:</strong> {{ order.created_at }}</p>
+
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

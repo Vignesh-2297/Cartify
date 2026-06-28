@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Detail - #{{ order.id }}{% endblock %}
+
+{% block content %}
+<style>
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .order-detail-card {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        padding: 30px;
+        margin-bottom: 20px;
+    }
+
+    .order-detail-card h2 {
+        color: #1f2937;
+        margin-bottom: 25px;
+        font-size: 28px;
+    }
+
+    .order-detail-card h3 {
+        color: #374151;
+        margin: 30px 0 15px 0;
+        font-size: 22px;
+    }
+
+    .order-info {
+        background: #f8fafc;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .label {
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .value {
+        color: #6b7280;
+    }
+
+    .price {
+        font-weight: bold;
+        color: #059669;
+        font-size: 18px;
+    }
+
+    .status-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .status-pending {
+        background: #fef3c7;
+        color: #d97706;
+    }
+
+    .status-processing {
+        background: #dbeafe;
+        color: #2563eb;
+    }
+
+    .status-shipped {
+        background: #e0e7ff;
+        color: #7c3aed;
+    }
+
+    .status-delivered {
+        background: #d1fae5;
+        color: #059669;
+    }
+
+    .order-items-table table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+
+    .order-items-table th,
+    .order-items-table td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .order-items-table th {
+        background: #f8fafc;
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .order-items-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .order-items-table tfoot {
+        background: #f8fafc;
+        font-weight: bold;
+    }
+
+    .total-label {
+        text-align: right;
+        font-weight: bold;
+        color: #374151;
+    }
+
+    .total-value {
+        font-size: 18px;
+        color: #059669;
+    }
+
+    .actions {
+        margin-top: 30px;
+        text-align: center;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 10px 20px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+        background: #3b82f6;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #2563eb;
+    }
+
+    .btn-secondary {
+        background: #6b7280;
+        color: white;
+        margin-left: 10px;
+    }
+
+    .btn-secondary:hover {
+        background: #4b5563;
+    }
+</style>
+
+<div class="container">
+    <div class="order-detail-card">
+        <h2>Order Details</h2>
+
+        <div class="order-info">
+            <div class="info-row">
+                <span class="label">Order ID:</span>
+                <span class="value">#{{ order.id }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Customer:</span>
+                <span class="value">{{ order.user.username }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Status:</span>
+                <span class="status-badge status-{{ order.status|lower }}">{{ order.status }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Total Price:</span>
+                <span class="value price">${{ order.total_price }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Created At:</span>
+                <span class="value">{{ order.created_at|date:"M d, Y H:i" }}</span>
+            </div>
+        </div>
+
+        <h3>Order Items</h3>
+        <div class="order-items-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order_items %}
+                    <tr>
+                        <td>{{ item.product_name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>${{ item.price }}</td>
+                        <td>${{ item.total }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="total-label">Order Total:</td>
+                        <td class="total-value">${{ order.total_price }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="actions">
+            <a href="{% url 'admin_orders' %}" class="btn btn-secondary">Back to Orders</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
